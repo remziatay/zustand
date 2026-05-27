@@ -198,6 +198,21 @@ describe('counter state spec (single middleware)', () => {
     expect(useStoreD).toBeDefined()
   })
 
+  it('devtools #3510', () => {
+    type Store = {
+      attr: number
+    }
+
+    const useStore = createStore<Store>()(
+      // @ts-expect-error --  Type 'string' is not assignable to type 'number'
+      devtools((_set) => ({
+        attr: 'str',
+      })),
+    )
+
+    expectTypeOf(useStore.getState().attr).toEqualTypeOf<number>()
+  })
+
   it('subscribeWithSelector', () => {
     const useBoundStore = create<CounterState>()(
       subscribeWithSelector((set, get) => ({
